@@ -247,3 +247,21 @@ async def main():
 
 if __name__ == "__main__":
     asyncio.run(main())
+def verify_existing_job(db: Session, job_name: Job) -> None:
+    """
+    Überprüft, ob ein Job-Eintrag existiert.
+    Falls nicht, wird ein Eintrag erstellt.
+    """
+    job_id = db.scalar(
+        select(JobStatus.id).where(
+            JobStatus.job_name == job_name.value
+        )
+    )
+
+    if job_id is None:
+        db.add(JobStatus(job_name=job_name.value))
+        db.commit()
+    class Job(str, Enum):
+    sbom_job = "sbom_job"
+    osv_job = "osv_job"
+    eol_job = "eol_job"
