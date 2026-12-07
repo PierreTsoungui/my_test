@@ -3,7 +3,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { AppLayout } from "./components/layout/AppLayout";
 
 import { OverviewMockPage } from "./pages/OverviewMockPage";
-
+import {DataSourcesPage} from "./pages/DataSourcesPage";
 
 function App() {
   return (
@@ -19,7 +19,7 @@ function App() {
         
         <Route
           path="/data-sources"
-          element={<div className="p-8">Datenquellen</div>}
+          element={<DataSourcesPage />}
         />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

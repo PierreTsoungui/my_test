@@ -1,6 +1,6 @@
 const API_BASE_URL = "/api";
 
- export async function request(
+export async function request(
   endpoint: string,
   options?: RequestInit,
 ): Promise<Response> {
@@ -10,11 +10,19 @@ const API_BASE_URL = "/api";
   );
 
   if (!response.ok) {
-    const errorData = await response.json();
+    let message = "Ein unbekannter Fehler ist aufgetreten.";
 
-    throw new Error(
-      errorData.detail ?? "Ein unbekannter Fehler ist aufgetreten.",
-    );
+    try {
+      const errorData = await response.json();
+
+      if (typeof errorData.detail === "string") {
+        message = errorData.detail;
+      }
+    } catch {
+      // Die Fehlerantwort enthält kein gültiges JSON.
+    }
+
+    throw new Error(message);
   }
 
   return response;
