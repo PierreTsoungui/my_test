@@ -12,9 +12,9 @@ import {
 
 const navigationItems = [
   {
-    label: "Übersicht",
-    to: "/",
-    end: true,
+    label: "Produktversionen",
+    to: "/product-versions",
+    end: false,
     icon: LayoutDashboard,
   },
   {
@@ -75,7 +75,7 @@ export function Header() {
       </a>
 
       <div className="
-        relative mx-auto flex h-16 max-w-7xl
+        relative  flex h-16 w-full
         items-center justify-between gap-4
         px-4 sm:px-6 lg:px-8
         md:h-24
