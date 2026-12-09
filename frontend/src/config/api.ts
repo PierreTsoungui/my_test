@@ -4,10 +4,12 @@ export async function request(
   endpoint: string,
   options?: RequestInit,
 ): Promise<Response> {
-  const response = await fetch(
-    `${API_BASE_URL}${endpoint}`,
-    options,
-  );
+  let response: Response;
+   try {
+     response = await fetch(`${API_BASE_URL}${endpoint}`, options);
+  } catch {
+    throw new Error("Der Server ist derzeit nicht erreichbar.");
+  }
 
   if (!response.ok) {
     let message = "Ein unbekannter Fehler ist aufgetreten.";
@@ -24,6 +26,10 @@ export async function request(
 
     throw new Error(message);
   }
+  const contentType = response.headers.get("content-type") ?? "";
 
+  if (contentType.includes("text/html")) {
+    throw new Error("Die Serverantwort konnte nicht verarbeitet werden.");
+  }
   return response;
 }
