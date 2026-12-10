@@ -4,7 +4,7 @@ import {
   useId,
   useRef,
   useState,
-  type SyntheticEvent,
+  type SubmitEvent,
   type MouseEvent,
 } from "react";
 import {
@@ -15,7 +15,6 @@ import {
   MoreHorizontal,
   Plus,
   RotateCcw,
-  Search,
   Trash2,
 } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -25,6 +24,8 @@ import {
   type CreateProductVersionPayload,
 } from "../product-version-matrix/AddProductVersionModal";
 import { Pagination } from "../ui/Pagination";
+import { SearchField } from "../ui/SearchField";
+import { SelectField, type SelectOption } from "../ui/SelectField";
 
 import type {
   ProductVersionAttentionFilter,
@@ -55,21 +56,6 @@ interface ProductVersionOverviewViewProps {
   ) => void | boolean | Promise<void | boolean>;
   onCreate: (payload: CreateProductVersionPayload) => Promise<void>;
 }
-
-// --------------------------------------------------
-// Shared styles
-// --------------------------------------------------
-
-const controlBase =
-  "min-h-10 w-full rounded-lg border border-border bg-surface px-3 font-sans text-sm font-normal text-foreground " +
-  "outline-none transition-colors hover:border-slate-400 focus-visible:border-primary-700 " +
-  "focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-1";
-
-const controlActive =
-  "border-primary-600 bg-primary-50 text-primary-700";
-
-const selectOptionBase =
-  "bg-surface font-sans text-sm font-normal text-foreground";
 
 // --------------------------------------------------
 // Helpers
@@ -195,10 +181,7 @@ function EolComponentsCell({ value }: { value: number | null }) {
 // Filter options
 // --------------------------------------------------
 
-const attentionFilterOptions: Array<{
-  value: ProductVersionAttentionFilter;
-  label: string;
-}> = [
+const attentionFilterOptions: SelectOption<ProductVersionAttentionFilter>[] = [
   { value: "ALL", label: "Alle" },
   { value: "EOL", label: "Mit EOL-Komponenten" },
   {
@@ -208,6 +191,25 @@ const attentionFilterOptions: Array<{
   { value: "HEALTHY", label: "Keine Auffälligkeiten" },
   { value: "EOL_NOT_ASSESSED", label: "EOL nicht bewertet" },
   { value: "OSV_NOT_ASSESSED", label: "OSV nicht bewertet" },
+];
+
+const archiveFilterOptions: SelectOption<
+  ProductVersionOverviewQuery["archiveState"]
+>[] = [
+  { value: "ACTIVE", label: "Aktive Versionen" },
+  { value: "ARCHIVED", label: "Archivierte Versionen" },
+  { value: "ALL", label: "Alle Versionen" },
+];
+
+type SortFilterValue = ProductVersionSortBy | "";
+
+const sortOptions: SelectOption<SortFilterValue>[] = [
+  { value: "", label: "Version (neueste zuerst)" },
+  { value: "EOL_COMPONENT_COUNT", label: "EOL-Komponenten zuerst" },
+  {
+    value: "VULNERABILITY_SEVERITY",
+    label: "Critical-/High-Komponenten zuerst",
+  },
 ];
 
 // --------------------------------------------------
@@ -283,7 +285,7 @@ export function ProductVersionOverviewView({
         ? "Alle Produktversionen"
         : "Aktive Produktversionen";
 
-  function handleSearchSubmit(event: SyntheticEvent<HTMLFormElement>) {
+  function handleSearchSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
 
     const normalizedSearch = searchInput.trim();
@@ -340,9 +342,6 @@ export function ProductVersionOverviewView({
       {/* Page heading */}
 
       <header>
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary-700">
-          Software Lifecycle &amp; Security
-        </p>
 
         <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
           Produktüberblick
@@ -395,161 +394,56 @@ export function ProductVersionOverviewView({
 
           {/* Search and filter controls */}
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(15rem,1.5fr)_minmax(12rem,1fr)_minmax(11rem,0.9fr)_minmax(13rem,1.1fr)_auto] xl:items-end">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(15rem,1.5fr)_minmax(12rem,1fr)_minmax(11rem,0.9fr)_minmax(13rem,1.1fr)] xl:items-end">
+            <SearchField
+              id={`${filterId}-search`}
+              label="Suche"
+              landmarkLabel="Produktversionen suchen"
+              value={searchInput}
+              placeholder="Produktversion suchen …"
+              isActive={isSearchActive}
+              onChange={setSearchInput}
+              onSubmit={handleSearchSubmit}
+            />
 
-            {/* Search */}
+            <SelectField
+              id={`${filterId}-attention`}
+              label="Auffälligkeit"
+              value={query.attentionFilter}
+              options={attentionFilterOptions}
+              isActive={isAttentionFilterActive}
+              onChange={(value) =>
+                onQueryChange({
+                  attentionFilter: value,
+                  page: 1,
+                })
+              }
+            />
 
-            <div>
-              <label
-                htmlFor={`${filterId}-search`}
-                className="mb-1.5 block text-xs font-medium text-muted"
-              >
-                Suche
-              </label>
+            <SelectField
+              id={`${filterId}-archive`}
+              label="Ansicht"
+              value={query.archiveState}
+              options={archiveFilterOptions}
+              isActive={isArchiveFilterActive}
+              onChange={(value) =>
+                onQueryChange({
+                  archiveState: value,
+                  page: 1,
+                })
+              }
+            />
 
-              <form
-                role="search"
-                aria-label="Produktversionen suchen"
-                onSubmit={handleSearchSubmit}
-                className="relative"
-              >
-                <button
-                  type="submit"
-                  aria-label="Suche starten"
-                  title="Suche starten"
-                  className="absolute left-1 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-md text-muted transition-colors hover:bg-surface-muted hover:text-foreground focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-1"
-                >
-                  <Search size={17} aria-hidden="true" />
-                </button>
-
-                <input
-                  id={`${filterId}-search`}
-                  type="search"
-                  value={searchInput}
-                  onChange={(event) =>
-                    setSearchInput(event.currentTarget.value)
-                  }
-                  placeholder="Produktversion suchen …"
-                  autoComplete="off"
-                  className={`${controlBase} pl-11 ${
-                    isSearchActive ? controlActive : ""
-                  }`}
-                />
-              </form>
-            </div>
-
-            {/* Attention filter */}
-
-            <div>
-              <label
-                htmlFor={`${filterId}-attention`}
-                className="mb-1.5 block text-xs font-medium text-muted"
-              >
-                Auffälligkeit
-              </label>
-
-              <select
-                id={`${filterId}-attention`}
-                value={query.attentionFilter}
-                onChange={(event) =>
-                  onQueryChange({
-                    attentionFilter: event.currentTarget
-                      .value as ProductVersionAttentionFilter,
-                    page: 1,
-                  })
-                }
-                className={`${controlBase} ${
-                  isAttentionFilterActive ? controlActive : ""
-                }`}
-              >
-                {attentionFilterOptions.map((option) => (
-                  <option
-                    key={option.value}
-                    value={option.value}
-                    className={selectOptionBase}
-                  >
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Archive filter */}
-
-            <div>
-              <label
-                htmlFor={`${filterId}-archive`}
-                className="mb-1.5 block text-xs font-medium text-muted"
-              >
-                Ansicht
-              </label>
-
-              <select
-                id={`${filterId}-archive`}
-                value={query.archiveState}
-                onChange={(event) =>
-                  onQueryChange({
-                    archiveState: event.currentTarget
-                      .value as ProductVersionOverviewQuery["archiveState"],
-                    page: 1,
-                  })
-                }
-                className={`${controlBase} ${
-                  isArchiveFilterActive ? controlActive : ""
-                }`}
-              >
-                <option value="ACTIVE" className={selectOptionBase}>
-                  Aktive Versionen
-                </option>
-                <option value="ARCHIVED" className={selectOptionBase}>
-                  Archivierte Versionen
-                </option>
-                <option value="ALL" className={selectOptionBase}>
-                  Alle Versionen
-                </option>
-              </select>
-            </div>
-
-            {/* Sorting */}
-
-            <div>
-              <label
-                htmlFor={`${filterId}-sort`}
-                className="mb-1.5 block text-xs font-medium text-muted"
-              >
-                Sortierung
-              </label>
-
-              <select
-                id={`${filterId}-sort`}
-                value={query.sortBy ?? ""}
-                onChange={(event) => {
-                  const value = event.currentTarget.value;
-
-                  handleSortChange(
-                    value === "" ? null : (value as ProductVersionSortBy),
-                  );
-                }}
-                className={`${controlBase} ${
-                  isSortActive ? controlActive : ""
-                }`}
-              >
-                <option value="" className={selectOptionBase}>
-                  Version (neueste zuerst)
-                </option>
-                <option value="EOL_COMPONENT_COUNT" className={selectOptionBase}>
-                  EOL-Komponenten zuerst
-                </option>
-                <option
-                  value="VULNERABILITY_SEVERITY"
-                  className={selectOptionBase}
-                >
-                  Critical-/High-Komponenten zuerst
-                </option>
-              </select>
-            </div>
-
-
+            <SelectField
+              id={`${filterId}-sort`}
+              label="Sortierung"
+              value={query.sortBy ?? ""}
+              options={sortOptions}
+              isActive={isSortActive}
+              onChange={(value) =>
+                handleSortChange(value === "" ? null : value)
+              }
+            />
           </div>
 
           {/* Notifications and errors */}

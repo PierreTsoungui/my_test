@@ -1,60 +1,75 @@
+import { ChevronDown } from "lucide-react";
 
-import { useId } from "react";
+import {
+  controlActive,
+  controlBase,
+} from "./filterControlStyles";
 
-export interface SelectOption {
+import "./SelectField.css";
+
+export type SelectOption<T extends string> = {
+  value: T;
   label: string;
-  value: string;
-}
+  disabled?: boolean;
+};
 
-interface SelectFieldProps {
+interface SelectFieldProps<T extends string> {
+  id: string;
   label: string;
-  value: string;
-  options: SelectOption[];
-  onChange: (value: string) => void;
-  id?: string;
+  value: T;
+  options: readonly SelectOption<T>[];
+  onChange: (value: T) => void;
+  isActive?: boolean;
   disabled?: boolean;
 }
 
-export function SelectField({
+export function SelectField<T extends string>({
+  id,
   label,
   value,
   options,
   onChange,
-  id,
+  isActive = false,
   disabled = false,
-}: SelectFieldProps) {
-  const generatedId = useId();
-  const selectId = id ?? `select-${generatedId}`;
-
+}: SelectFieldProps<T>) {
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="min-w-0">
       <label
-        htmlFor={selectId}
-        className="text-sm font-medium text-slate-800"
+        htmlFor={id}
+        className="mb-1.5 block text-xs font-medium text-muted"
       >
         {label}
       </label>
 
-      <select
-        id={selectId}
-        value={value}
-        disabled={disabled}
-        onChange={(event) => onChange(event.target.value)}
-        className="
-          min-h-11 rounded-lg border border-slate-400
-          bg-white px-3 py-2 text-sm text-slate-900
-          focus-visible:outline-none
-          focus-visible:ring-2 focus-visible:ring-blue-700
-          focus-visible:ring-offset-2
-          disabled:cursor-not-allowed disabled:opacity-60
-      "
-      >
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
+      <div className="relative">
+        <select
+          id={id}
+          value={value}
+          disabled={disabled}
+          onChange={(event) =>
+            onChange(event.currentTarget.value as T)
+          }
+          className={`filter-select ${controlBase} pr-10 ${
+            isActive ? controlActive : ""
+          } disabled:cursor-not-allowed disabled:opacity-50`}
+        >
+          {options.map((option) => (
+            <option
+              key={option.value}
+              value={option.value}
+              disabled={option.disabled}
+            >
+              {option.label}
+            </option>
+          ))}
+        </select>
+
+        <ChevronDown
+          size={16}
+          aria-hidden="true"
+          className="filter-select-icon pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted"
+        />
+      </div>
     </div>
   );
 }

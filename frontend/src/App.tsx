@@ -1,7 +1,7 @@
 
 import { Navigate, Route, Routes } from "react-router-dom";
 import { AppLayout } from "./components/layout/AppLayout";
-
+ import { ProductOverviewPage } from "./pages/ProductOverviewPage";
 import { OverviewMockPage } from "./pages/OverviewMockPage";
 import {DataSourcesPage} from "./pages/DataSourcesPage";
 
@@ -13,15 +13,15 @@ function App() {
         {import.meta.env.DEV && <Route path="/" element={<OverviewMockPage />} />}
        
         <Route
-          path="/components"
-          element={<div className="p-8">Komponenten</div>}
+          path="/product-versions"
+          element={<ProductOverviewPage />}
         />
         
         <Route
           path="/data-sources"
           element={<DataSourcesPage />}
         />
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<Navigate to="/product-versions" replace />} />
       </Route>
     </Routes>
   );
