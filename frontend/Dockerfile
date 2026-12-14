@@ -22,16 +22,3 @@ EXPOSE 80
 CMD ["nginx", "-g", "daemon off;"]
 
 
-
-
-services:
-  frontend:
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile
-    image: sbom-frontend:latest
-    container_name: sbom-frontend
-    ports:
-      - "3000:80"
-    depends_on:
-      - backend
